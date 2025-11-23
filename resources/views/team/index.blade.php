@@ -7,13 +7,17 @@
             <h1 class="text-2xl font-bold text-gray-800">Tim Produksi</h1>
             <p class="text-gray-600">Kelola dan pantau performa tim Anda</p>
         </div>
-        <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center">
+        @auth
+        @if(auth()->user()->role === 'admin')
+        <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors">
             <i class="fas fa-plus mr-2"></i> Tambah Anggota
         </button>
+        @endif
+        @endauth
     </div>
 
     <!-- Team Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <div class="bg-white rounded-lg shadow p-6">
             <div class="flex items-center">
                 <div class="p-3 rounded-full bg-blue-100 text-blue-600">
@@ -21,7 +25,19 @@
                 </div>
                 <div class="ml-4">
                     <h2 class="text-gray-600">Total Anggota</h2>
-                    <p class="text-2xl font-bold">{{ $teamMembers->count() }}</p>
+                    <p class="text-2xl font-bold">{{ $stats['total_members'] }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-full bg-gray-100 text-gray-600">
+                    <i class="fas fa-tasks text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h2 class="text-gray-600">Total Tugas</h2>
+                    <p class="text-2xl font-bold">{{ $stats['total_tasks'] }}</p>
                 </div>
             </div>
         </div>
@@ -33,7 +49,7 @@
                 </div>
                 <div class="ml-4">
                     <h2 class="text-gray-600">Tugas Selesai</h2>
-                    <p class="text-2xl font-bold">{{ $tasks->where('status', 'completed')->count() }}</p>
+                    <p class="text-2xl font-bold">{{ $stats['completed_tasks'] }}</p>
                 </div>
             </div>
         </div>
@@ -45,7 +61,7 @@
                 </div>
                 <div class="ml-4">
                     <h2 class="text-gray-600">Dalam Proses</h2>
-                    <p class="text-2xl font-bold">{{ $tasks->where('status', 'in_progress')->count() }}</p>
+                    <p class="text-2xl font-bold">{{ $stats['in_progress_tasks'] }}</p>
                 </div>
             </div>
         </div>
@@ -62,11 +78,17 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
                         <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                            <span class="text-indigo-600 font-medium text-lg">{{ substr($member['name'], 0, 1) }}</span>
+                            <span class="text-indigo-600 font-medium text-lg">{{ strtoupper(substr($member['name'], 0, 1)) }}</span>
                         </div>
                         <div class="ml-4">
                             <h4 class="text-lg font-medium text-gray-800">{{ $member['name'] }}</h4>
                             <p class="text-sm text-gray-600">{{ $member['role'] }}</p>
+                            @if($member['divisi'])
+                            <p class="text-xs text-gray-500 mt-1">{{ $member['divisi'] }}</p>
+                            @endif
+                            @if($member['email'])
+                            <p class="text-xs text-gray-500">{{ $member['email'] }}</p>
+                            @endif
                         </div>
                     </div>
                     <div class="text-right">
@@ -78,6 +100,10 @@
                             <div class="text-center">
                                 <p class="text-2xl font-bold text-green-600">{{ $member['completed_tasks'] }}</p>
                                 <p class="text-sm text-gray-600">Selesai</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-2xl font-bold text-yellow-600">{{ $member['in_progress_tasks'] }}</p>
+                                <p class="text-sm text-gray-600">Proses</p>
                             </div>
                             <div class="text-center">
                                 @php
@@ -120,7 +146,7 @@
             <h3 class="text-lg font-medium text-gray-800">Aktivitas Terbaru</h3>
         </div>
         <div class="divide-y divide-gray-200">
-            @forelse($tasks->where('status', 'completed')->take(5) as $task)
+            @forelse($recentActivities as $task)
             <div class="p-6">
                 <div class="flex items-start">
                     <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-4">
@@ -129,15 +155,19 @@
                     <div class="flex-1">
                         <p class="text-gray-800">
                             <span class="font-medium">{{ $task->assigned_to }}</span> 
-                            menyelesaikan tugas "{{ $task->nama_task }}"
+                            menyelesaikan tugas "<span class="font-medium">{{ $task->nama_task }}</span>"
+                            @if($task->project)
+                            <span class="text-gray-500">dalam proyek <span class="font-medium">{{ $task->project->nama_proyek }}</span></span>
+                            @endif
                         </p>
-                        <p class="text-sm text-gray-500">{{ $task->updated_at->diffForHumans() }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ $task->updated_at->diffForHumans() }}</p>
                     </div>
                 </div>
             </div>
             @empty
             <div class="p-6 text-center text-gray-500">
-                Tidak ada aktivitas terbaru
+                <i class="fas fa-inbox text-4xl mb-2"></i>
+                <p>Tidak ada aktivitas terbaru</p>
             </div>
             @endforelse
         </div>

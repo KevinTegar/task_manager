@@ -36,11 +36,13 @@
                         </div>
                         <div>
                             <p class="text-sm text-gray-600">Prioritas</p>
+                            @if($task->is_important && $task->prioritas)
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
-                                {{ $task->task_priority == 'high' ? 'bg-red-100 text-red-800' : 
-                                   ($task->task_priority == 'medium' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800') }}">
-                                {{ ucfirst($task->task_priority) }}
+                                {{ $task->prioritas == 'tinggi' ? 'bg-red-100 text-red-800' : 
+                                   ($task->prioritas == 'sedang' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800') }}">
+                                {{ ucfirst($task->prioritas) }}
                             </span>
+                            @endif
                         </div>
                         <div>
                             <p class="text-sm text-gray-600">Ditetapkan Kepada</p>

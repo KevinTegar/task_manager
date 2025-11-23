@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Creato Task Management</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Compiled Assets (Tailwind CSS) -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
@@ -302,52 +305,35 @@
                         <span class="menu-text ml-3">Proyek</span>
                     </a>
                 </div>
+                @if(Auth::user()->role === 'admin')
+                <div class="menu-item {{ Request::is('task*') ? 'active' : '' }}">
+                    <a class="flex items-center" href="{{ route('task.kanban') }}">
+                        <i class="fas fa-columns"></i>
+                        <span class="menu-text ml-3">Board</span>
+                    </a>
+                </div>
+                @else
                 <div class="menu-item {{ Request::is('task*') ? 'active' : '' }}">
                     <a class="flex items-center" href="{{ route('task.index') }}">
                         <i class="fas fa-tasks"></i>
-                        <span class="menu-text ml-3">Tugas</span>
+                        <span class="menu-text ml-3">Task</span>
                     </a>
                 </div>
-                <div class="menu-item {{ Request::is('calendar*') ? 'active' : '' }}">
-                    <a class="flex items-center" href="{{ route('calendar.index') }}">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span class="menu-text ml-3">Kalender</span>
-                    </a>
-                </div>
+                @endif
                 <div class="menu-item {{ Request::is('team*') ? 'active' : '' }}">
                     <a class="flex items-center" href="{{ route('team.index') }}">
                         <i class="fas fa-users"></i>
                         <span class="menu-text ml-3">Tim</span>
                     </a>
                 </div>
+                @if(Auth::user()->role === 'admin')
                 <div class="menu-item {{ Request::is('report*') ? 'active' : '' }}">
                     <a class="flex items-center" href="{{ route('report.index') }}">
                         <i class="fas fa-chart-bar"></i>
                         <span class="menu-text ml-3">Laporan</span>
                     </a>
                 </div>
-            </div>
-            
-            <div class="mt-8 px-4">
-                <h3 class="text-sm uppercase text-white opacity-70 mb-3 pl-3 menu-text">Proyek Aktif</h3>
-                <div class="bg-white bg-opacity-10 rounded-lg p-3 mb-2">
-                    <div class="flex items-center">
-                        <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-                        <span class="text-sm truncate menu-text">Video Komersial Toyota</span>
-                    </div>
-                </div>
-                <div class="bg-white bg-opacity-10 rounded-lg p-3 mb-2">
-                    <div class="flex items-center">
-                        <span class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></span>
-                        <span class="text-sm truncate menu-text">Animasi Produk Honda</span>
-                    </div>
-                </div>
-                <div class="bg-white bg-opacity-10 rounded-lg p-3">
-                    <div class="flex items-center">
-                        <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
-                        <span class="text-sm truncate menu-text">Video Company Profile</span>
-                    </div>
-                </div>
+                @endif
             </div>
         </div>
 

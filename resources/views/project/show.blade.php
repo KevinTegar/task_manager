@@ -79,14 +79,15 @@
 
     <!-- Tasks -->
     <div class="bg-white rounded-lg shadow">
-        <form action="{{route('task.create')}}" method="GET">
-            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                <h3 class="text-lg font-medium text-gray-800">Daftar Tugas</h3>
-                <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg">
-                    <i class="fas fa-plus mr-2"></i> Tambah Tugas
-                </button>
-            </div>
-        </form>
+        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+            <h3 class="text-lg font-medium text-gray-800">Daftar Tugas</h3>
+            @if(Auth::user()->role === 'admin')
+            <a href="{{ route('task.create', ['project_id' => $project->project_id]) }}" 
+               class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg">
+                <i class="fas fa-plus mr-2"></i> Tambah Tugas
+            </a>
+            @endif
+        </div>
         
         <div class="divide-y divide-gray-200">
             @forelse($tasks as $task)
@@ -94,18 +95,20 @@
                 <div class="flex justify-between items-start">
                     <div class="flex-1">
                         <div class="flex items-center mb-2">
+                            @if($task->is_important && $task->prioritas)
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
-                                {{ $task->task_priority == 'high' ? 'bg-red-100 text-red-800' : 
-                                   ($task->task_priority == 'medium' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800') }} mr-2">
-                                {{ ucfirst($task->task_priority) }}
+                                {{ $task->prioritas == 'tinggi' ? 'bg-red-100 text-red-800' : 
+                                   ($task->prioritas == 'sedang' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800') }} mr-2">
+                                {{ ucfirst($task->prioritas) }}
                             </span>
+                            @endif
                             <span class="text-sm text-gray-500">{{ 'TASK-' . str_pad($task->task_id, 3, '0', STR_PAD_LEFT) }}</span>
                         </div>
                         <h4 class="text-lg font-medium text-gray-900">{{ $task->nama_task }}</h4>
-                        <p class="text-sm text-gray-600 mt-1">{{ $task->deskripsi }}</p>
+                        <p class="text-sm text-gray-600 mt-1">{{ $task->deskripsi ?: 'Tidak ada deskripsi' }}</p>
                         <div class="flex items-center mt-3 text-sm text-gray-500">
                             <span class="flex items-center">
-                                <i class="fas fa-user-circle mr-1"></i> {{ $task->assigned_to }}
+                                <i class="fas fa-user-circle mr-1"></i> {{ $task->assigned_to ?: 'Belum ditetapkan' }}
                             </span>
                             <span class="mx-2">•</span>
                             <span class="flex items-center">
@@ -113,13 +116,17 @@
                             </span>
                         </div>
                     </div>
-                    <div class="ml-4 flex-shrink-0">
+                    <div class="ml-4 flex-shrink-0 flex flex-col items-end space-y-2">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
                             {{ $task->status == 'completed' ? 'bg-green-100 text-green-800' : 
                                ($task->status == 'in_progress' ? 'bg-blue-100 text-blue-800' : 
-                               ($task->status == 'review' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800')) }}">
+                               ($task->status == 'review' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800')) }}">
                             {{ ucfirst(str_replace('_', ' ', $task->status)) }}
                         </span>
+                        <a href="{{ route('task.detail', $task->task_id) }}" 
+                           class="text-indigo-600 hover:text-indigo-800 text-sm font-medium flex items-center transition-colors">
+                            Lihat Detail <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
                     </div>
                 </div>
                 <div class="mt-4">

@@ -29,10 +29,12 @@
                 <h1 class="text-3xl font-bold text-gray-900">Manajemen Proyek</h1>
                 <p class="text-gray-600 mt-2">Kelola semua proyek produksi visual Anda di satu tempat</p>
             </div>
+            @if(Auth::user()->role === 'admin')
             <a href="{{ route('project.create') }}" 
                class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-3 rounded-lg flex items-center transition-colors shadow-md">
                 <i class="fas fa-plus-circle mr-2"></i> Proyek Baru
             </a>
+            @endif
         </div>
     </div>
 
@@ -252,11 +254,13 @@
                     <i class="fas fa-folder-open text-indigo-600 text-3xl"></i>
                 </div>
                 <h3 class="text-lg font-semibold text-gray-900 mb-2">Tidak ada proyek ditemukan</h3>
-                <p class="text-gray-600 mb-4">Coba ubah filter pencarian atau buat proyek baru</p>
+                <p class="text-gray-600 mb-4">Coba ubah filter pencarian{{ Auth::user()->role === 'admin' ? ' atau buat proyek baru' : '' }}</p>
+                @if(Auth::user()->role === 'admin')
                 <a href="{{ route('project.create') }}" 
                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg inline-flex items-center transition-colors">
                     <i class="fas fa-plus-circle mr-2"></i> Buat Proyek Pertama
                 </a>
+                @endif
             </div>
         </div>
         @endif

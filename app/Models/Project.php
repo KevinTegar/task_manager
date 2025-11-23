@@ -10,8 +10,8 @@ class Project extends Model
     use HasFactory;
     protected $table = 'projects';
     protected $primaryKey = 'project_id';
-    public $timestamps = false;
-    protected $fillable = ['nama_proyek', 'deskripsi', 'tanggal_mulai', 'tanggal_selesai', 'status'];
+    public $timestamps = true;
+    protected $fillable = ['nama_proyek', 'deskripsi', 'tanggal_mulai', 'tanggal_selesai', 'status', 'clients_client_id'];
     
     public function tasks()
     {
@@ -21,5 +21,15 @@ class Project extends Model
     public function notifications()
     {
         return $this->hasMany(Notification::class, 'project_id', 'project_id');
+    }
+    
+    public function reports()
+    {
+        return $this->hasMany(Report::class, 'project_id', 'project_id');
+    }
+    
+    public function client()
+    {
+        return $this->belongsTo(Client::class, 'clients_client_id', 'client_id');
     }
 }

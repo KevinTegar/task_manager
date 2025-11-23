@@ -149,17 +149,32 @@
                         <p class="text-sm text-gray-500 mt-1">Pilih proyek yang terkait</p>
                     </div>
                     <div class="md:col-span-2">
-                        <select name="project_id" 
-                                id="project_id" 
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors @error('project_id') border-red-500 @enderror"
-                                required>
-                            <option value="">Pilih Proyek...</option>
-                            @foreach($projects as $project)
-                                <option value="{{ $project->project_id }}" {{ old('project_id') == $project->project_id ? 'selected' : '' }}>
-                                    {{ $project->nama_proyek }} - {{ ucfirst($project->status) }}
-                                </option>
-                            @endforeach
-                        </select>
+                        @if(isset($selectedProjectId) && $selectedProjectId)
+                            <input type="hidden" name="project_id" value="{{ $selectedProjectId }}">
+                            @php
+                                $selectedProject = $projects->firstWhere('project_id', $selectedProjectId);
+                            @endphp
+                            <div class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50">
+                                <strong>{{ $selectedProject ? $selectedProject->nama_proyek : 'Project Selected' }}</strong>
+                                @if($selectedProject)
+                                <span class="text-sm text-gray-600"> - {{ ucfirst($selectedProject->status) }}</span>
+                                @endif
+                            </div>
+                            <input type="hidden" name="from_project" value="1">
+                            <p class="mt-1 text-xs text-gray-500">Project sudah dipilih dari detail project</p>
+                        @else
+                            <select name="project_id" 
+                                    id="project_id" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors @error('project_id') border-red-500 @enderror"
+                                    required>
+                                <option value="">Pilih Proyek...</option>
+                                @foreach($projects as $project)
+                                    <option value="{{ $project->project_id }}" {{ old('project_id') == $project->project_id ? 'selected' : '' }}>
+                                        {{ $project->nama_proyek }} - {{ ucfirst($project->status) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @endif
                         @error('project_id')
                             <p class="mt-2 text-sm text-red-600 flex items-center">
                                 <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
@@ -168,45 +183,12 @@
                     </div>
                 </div>
 
-                <!-- Prioritas -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start border-t border-gray-100 pt-6">
-                    <div class="md:col-span-1">
-                        <label for="prioritas" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
-                            <i class="fas fa-exclamation-circle mr-2 text-indigo-600"></i>
-                            Prioritas *
-                        </label>
-                        <p class="text-sm text-gray-500 mt-1">Tentukan tingkat urgensi tugas</p>
-                    </div>
-                    <div class="md:col-span-2">
-                        <select name="prioritas" 
-                                id="prioritas" 
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors @error('prioritas') border-red-500 @enderror"
-                                required>
-                            <option value="rendah" {{ old('prioritas') == 'rendah' ? 'selected' : '' }}>
-                                <span class="flex items-center">
-                                    <span class="w-3 h-3 bg-green-400 rounded-full mr-2"></span>
-                                    Rendah
-                                </span>
-                            </option>
-                            <option value="sedang" {{ old('prioritas') == 'sedang' ? 'selected' : '' }}>
-                                <span class="flex items-center">
-                                    <span class="w-3 h-3 bg-yellow-400 rounded-full mr-2"></span>
-                                    Sedang
-                                </span>
-                            </option>
-                            <option value="tinggi" {{ old('prioritas') == 'tinggi' ? 'selected' : '' }}>
-                                <span class="flex items-center">
-                                    <span class="w-3 h-3 bg-red-400 rounded-full mr-2"></span>
-                                    Tinggi
-                                </span>
-                            </option>
-                        </select>
-                        @error('prioritas')
-                            <p class="mt-2 text-sm text-red-600 flex items-center">
-                                <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
-                            </p>
-                        @enderror
-                    </div>
+                <!-- Info: Priority dan Assigned To akan diisi setelah CPM PERT -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 border-t border-gray-100 pt-6">
+                    <p class="text-sm text-blue-800 flex items-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <span><strong>Catatan:</strong> Priority Level dan Assigned To akan diisi otomatis setelah perhitungan CPM PERT dilakukan.</span>
+                    </p>
                 </div>
 
                 <!-- Status -->
@@ -223,11 +205,8 @@
                                 id="status" 
                                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors @error('status') border-red-500 @enderror"
                                 required>
-                            <option value="todo" {{ old('status') == 'todo' ? 'selected' : '' }}>
-                                <span class="flex items-center">
-                                    <span class="w-3 h-3 bg-gray-400 rounded-full mr-2"></span>
-                                    To Do
-                                </span>
+                            <option value="pending" {{ old('status', 'pending') == 'pending' ? 'selected' : '' }}>
+                                Pending
                             </option>
                             <option value="in_progress" {{ old('status') == 'in_progress' ? 'selected' : '' }}>
                                 <span class="flex items-center">
@@ -297,33 +276,6 @@
                     </div>
                 </div>
 
-                <!-- Assignee -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start border-t border-gray-100 pt-6">
-                    <div class="md:col-span-1">
-                        <label for="assigned_to" class="block text-sm font-medium text-gray-700 mb-2 flex items-center">
-                            <i class="fas fa-user mr-2 text-indigo-600"></i>
-                            Ditugaskan Kepada
-                        </label>
-                        <p class="text-sm text-gray-500 mt-1">Pilih anggota tim yang bertanggung jawab</p>
-                    </div>
-                    <div class="md:col-span-2">
-                        <select name="assigned_to" 
-                                id="assigned_to" 
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors @error('assigned_to') border-red-500 @enderror">
-                            <option value="">Pilih Anggota Tim...</option>
-                            @foreach($teamMembers as $member)
-                                <option value="{{ $member->id }}" {{ old('assigned_to') == $member->id ? 'selected' : '' }}>
-                                    {{ $member->nama }} - {{ $member->jabatan }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('assigned_to')
-                            <p class="mt-2 text-sm text-red-600 flex items-center">
-                                <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
-                            </p>
-                        @enderror
-                    </div>
-                </div>
 
                 <!-- Action Buttons -->
                 <div class="flex items-center justify-between pt-8 border-t border-gray-100">
@@ -405,11 +357,11 @@
 
 <script>
     // Auto-set tanggal minimal untuk deadline
-    document.getElementById('tanggal_mulai').addEventListener('change', function() {
+    document.getElementById('tanggal_mulai')?.addEventListener('change', function() {
         const startDate = this.value;
         const deadlineInput = document.getElementById('deadline');
         
-        if (startDate) {
+        if (startDate && deadlineInput) {
             deadlineInput.min = startDate;
             if (!deadlineInput.value || deadlineInput.value < startDate) {
                 deadlineInput.value = startDate;
@@ -420,8 +372,17 @@
     // Inisialisasi date inputs
     document.addEventListener('DOMContentLoaded', function() {
         const today = new Date().toISOString().split('T')[0];
-        document.getElementById('tanggal_mulai').min = today;
-        document.getElementById('deadline').min = today;
+        const tanggalMulai = document.getElementById('tanggal_mulai');
+        const deadline = document.getElementById('deadline');
+        
+        if (tanggalMulai) tanggalMulai.min = today;
+        if (deadline) deadline.min = today;
+        
+        // Disable project select jika sudah terisi dari project detail
+        const projectSelect = document.getElementById('project_id');
+        if (projectSelect && projectSelect.hasAttribute('readonly')) {
+            projectSelect.disabled = false; // Remove readonly behavior, tapi tetap selected
+        }
     });
 </script>
 @endsection
